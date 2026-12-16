@@ -1,0 +1,331 @@
+:root {
+  --ink: #1d2433;
+  --muted: #535c6b;
+  --bg: #f6f5f1;
+  --panel: #ffffff;
+  --line: #dedbd2;
+  --board: #24407a;
+  --hole: #f6f5f1;
+  --p1: #f2b632;
+  --p2: #d8433b;
+  --danger: #a3241c;
+  --gap: clamp(4px, 1.4vw, 9px);
+
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  line-height: 1.5;
+  color: var(--ink);
+  background: var(--bg);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+}
+
+h1,
+h2,
+h3 {
+  line-height: 1.2;
+  margin: 0 0 0.5rem;
+}
+h1 {
+  font-size: clamp(1.5rem, 4vw, 2rem);
+}
+h2 {
+  font-size: 1.05rem;
+}
+h3 {
+  font-size: 0.95rem;
+}
+p {
+  margin: 0 0 0.5rem;
+}
+
+.muted {
+  color: var(--muted);
+}
+.small {
+  font-size: 0.85rem;
+}
+
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.header,
+.layout {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 0 16px;
+}
+.header {
+  padding-top: 24px;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 540px) minmax(0, 1fr);
+  gap: 24px 32px;
+  padding-top: 16px;
+  padding-bottom: 40px;
+}
+
+@media (max-width: 800px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Board */
+.legend {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 8px;
+  font-size: 0.9rem;
+}
+.swatch {
+  display: inline-block;
+  width: 0.9em;
+  height: 0.9em;
+  border-radius: 50%;
+  vertical-align: -0.1em;
+}
+.swatch.p1,
+.disc.p1 {
+  background: var(--p1);
+}
+.swatch.p2,
+.disc.p2 {
+  background: var(--p2);
+}
+
+.board {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: var(--gap);
+  padding: var(--gap);
+  background: var(--board);
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.col {
+  display: grid;
+  gap: var(--gap);
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  cursor: pointer;
+  font: inherit;
+}
+.col[aria-disabled='true'] {
+  cursor: default;
+}
+.col:not([aria-disabled='true']):hover {
+  background: rgb(255 255 255 / 0.14);
+}
+.col:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 0;
+  background: rgb(255 255 255 / 0.14);
+}
+
+.cell {
+  position: relative;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--hole);
+}
+
+.disc {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+}
+.disc.win {
+  box-shadow:
+    inset 0 0 0 3px #fff,
+    inset 0 0 0 6px var(--ink);
+}
+.drop {
+  animation: drop calc(0.12s + 0.05s * var(--rows)) cubic-bezier(0.5, 0, 1, 1);
+}
+@keyframes drop {
+  from {
+    transform: translateY(calc((-100% - var(--gap)) * var(--rows)));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .drop {
+    animation: none;
+  }
+}
+
+.hint {
+  margin-top: 8px;
+  font-size: 0.85rem;
+}
+
+/* Status / game-over banner */
+.status {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+}
+.status-line {
+  font-weight: 600;
+  margin: 0;
+}
+.status > :not(:first-child) {
+  margin-top: 8px;
+}
+.status.over {
+  border-color: var(--ink);
+}
+.status.over .status-line {
+  font-size: 1.2rem;
+}
+.status.error {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+/* Shows only once the AI has been thinking for a while: a cold start, not a slow search. */
+.wake {
+  visibility: hidden;
+  animation: reveal 0s 5s forwards;
+}
+@keyframes reveal {
+  to {
+    visibility: visible;
+  }
+}
+
+/* Controls */
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.choice {
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+.choice legend {
+  font-weight: 600;
+  font-size: 0.9rem;
+  margin-bottom: 6px;
+}
+.segments {
+  display: flex;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+  overflow: hidden;
+}
+.segments label {
+  flex: 1;
+  position: relative;
+}
+.segments input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  margin: 0;
+  cursor: pointer;
+}
+.segments span {
+  display: block;
+  padding: 8px 6px;
+  text-align: center;
+  font-size: 0.9rem;
+}
+.segments label + label span {
+  border-left: 1px solid var(--line);
+}
+.segments input:checked + span {
+  background: var(--ink);
+  color: #fff;
+  font-weight: 600;
+}
+.segments input:focus-visible + span {
+  outline: 3px solid var(--ink);
+  outline-offset: -5px;
+  box-shadow: inset 0 0 0 5px #fff;
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+}
+.btn {
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  padding: 8px 16px;
+  border-radius: 8px;
+  border: 1px solid var(--ink);
+  background: var(--panel);
+  color: var(--ink);
+  cursor: pointer;
+}
+.btn.primary {
+  background: var(--ink);
+  color: #fff;
+}
+.btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+/* Stats */
+.table-wrap {
+  max-height: 260px;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+th,
+td {
+  padding: 6px 10px;
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+th {
+  position: sticky;
+  top: 0;
+  background: var(--panel);
+}
+.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Explainer */
+.explain {
+  grid-column: 1 / -1;
+  border-top: 1px solid var(--line);
+  padding-top: 20px;
+}
+.explain-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 8px 32px;
+}
