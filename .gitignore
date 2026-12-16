@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+.env
+.env.*
+!.env.example
+.ipynb_checkpoints/
+node_modules/
+dist/
+build/
+*.h5
+*.keras
+data/
+.DS_Store
