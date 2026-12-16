@@ -2,6 +2,8 @@
 
 Play Connect 4 in the browser against one of two game-playing AIs written from scratch in Python. Each move shows how much search the AI really did.
 
+**▶ Live demo: https://connect4-ai-one.vercel.app** · API: https://connect4-ai-api.vercel.app/docs
+
 ![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)
 ![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
@@ -159,8 +161,14 @@ cd frontend && npm test && npm run lint && npm run build
 
 ## Deployment
 
-- **Backend:** deploy to any Docker host, such as Render or Railway. Set `CORS_ORIGINS` to the frontend's URL. The container listens on `$PORT`.
-- **Frontend:** deploy to Vercel or Netlify with root `frontend/`, build command `npm run build` and output folder `dist`. Set `VITE_API_URL` to the backend's URL.
+Both halves run on Vercel as two projects:
+
+| Project | Root | Vercel setup | Environment |
+|---|---|---|---|
+| `connect4-ai-api` | `backend/` | FastAPI preset; entry file `app/main.py`; dependencies read from `pyproject.toml` | `CORS_ORIGINS=https://connect4-ai-one.vercel.app` |
+| `connect4-ai` | `frontend/` | Vite preset; `npm run build`; output folder `dist` | `VITE_API_URL=https://connect4-ai-api.vercel.app` |
+
+The backend also has a `Dockerfile` (it listens on `$PORT`), so it can run on Render, Railway or any other container host.
 
 ## Bugs fixed from the original notebook
 
